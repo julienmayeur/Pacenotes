@@ -113,7 +113,8 @@ def test_local_client_folders_still_load():
         st = SessionState.from_questionnaire(cfg.questionnaire)
         ids = [q.id for q in st.questions]
         assert len(ids) == len(set(ids)), slug
-        assert {q.phase for q in st.questions} >= set(P.CORE_PHASES), slug
+        if cfg.base_questionnaire.core_questions:  # `core_questions: false` opts out of the core phases
+            assert {q.phase for q in st.questions} >= set(P.CORE_PHASES), slug
 
 
 def test_core_questions_tell_stories_without_ai_vocabulary():

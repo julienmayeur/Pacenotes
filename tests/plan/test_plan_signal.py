@@ -197,6 +197,11 @@ def test_plan_view_warns_when_the_brief_is_old(tmp_path, monkeypatch):
     d = tmp_path / "sessions" / "brioche-four" / "20261104-100000"
     d.mkdir(parents=True)
     (d / "plan.md").write_text("# Plan\n", encoding="utf-8")
+    # a fresh brief, dated today: the shipped one ages with the calendar (stale 30 days after its as_of)
+    fresh = tmp_path / "fresh"
+    fresh.mkdir()
+    (fresh / "capabilities.md").write_text(f"---\nas_of: {date.today().isoformat()}\n---\n# New\n", encoding="utf-8")
+    monkeypatch.setenv("PACENOTE_KNOWLEDGE_DIR", str(fresh))
     assert plan_payload(d)["capabilities"]["stale"] is False
     k = tmp_path / "k"
     k.mkdir()
